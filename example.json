@@ -1,0 +1,34 @@
+{
+  "fills": [
+    {
+      "id": "A",
+      "symbol": "DEMO",
+      "timestamp": "2026-06-01T10:00:00Z",
+      "side": "BUY",
+      "quantity": 2,
+      "price": 100,
+      "fees": "0.25"
+    },
+    {
+      "id": "B",
+      "symbol": "DEMO",
+      "timestamp": "2026-06-01T11:00:00Z",
+      "side": "BUY",
+      "quantity": 3,
+      "price": 110,
+      "fees": "0.25"
+    },
+    {
+      "id": "C",
+      "symbol": "DEMO",
+      "timestamp": "2026-06-01T12:00:00Z",
+      "side": "SELL",
+      "quantity": 2,
+      "price": 115,
+      "fees": "0.25"
+    }
+  ],
+  "marks": {
+    "DEMO": 112
+  }
+}

@@ -1,36 +1,35 @@
-# position-ledger
+# Position Ledger
 
-Track signed inventory and average-cost realized and marked unrealized P&L from executions.
+Rebuild a position and its average-cost P&L from a chronological execution history. The ledger supports long, short and reversing trades, so a sell that closes an existing long and opens a short won't carry the old long's average cost into the short.
 
-## Quick start
+## A worked example
 
-Python 3.10+; no third-party dependencies.
-
-```bash
+```sh
 python tool.py example.json
+```
+
+The synthetic DEMO trade sequence leaves a long position of three units at average price 106:
+
+| Quantity | Gross realized P&L | Gross marked P&L | Fees | Net total |
+| ---: | ---: | ---: | ---: | ---: |
+| 3 | 18 | 18 | 0.75 | 35.25 |
+
+The net result includes fees incurred to open and close positions. The closing trades realize gross P&L against the existing weighted-average cost. When a trade flips the side, the excess starts at its fill price; a flat position clears the average price.
+
+## Feed the ledger
+
+Each fill contains a unique ID, symbol, timezone-aware timestamp, BUY/SELL, positive quantity and price and optional nonnegative fees. Timestamps must be ordered within each symbol; equal timestamps retain input order. `marks` supplies explicit prices. Missing marks return null unrealized P&L for nonzero positions instead of guessing a valuation.
+
+This uses average cost, not tax lots. The ledger assumes a consistent currency and contract multiplier per symbol. It doesn't account for financing, dividends, margin, FX or broker conventions. No network connection or trading action is involved.
+
+The result of `analyze(payload)` can be consumed directly in Python; the CLI emits JSON with Decimal numbers as strings. Exit 0 means calculated; malformed input exits 2.
+
+## Verify
+
+Python 3.10+, standard library only.
+
+```sh
 python -m unittest discover -v
 ```
 
-This repository includes a complete synthetic input fixture, so neither a broker
-account nor market data access is needed. Decimal results are JSON strings to
-retain their precision; counts and flags are ordinary JSON numbers/booleans.
-The command exits 2 on malformed input. Import `analyze(payload)` to use it in
-your own scripts.
-
-## Input and interpretation
-
-Fill objects have unique id, symbol, timestamps (ordered per instrument; equal timestamps retain input order), side BUY/SELL, positive quantity/price, optional nonnegative fees. Each symbol is independent. Inventory is signed, long > 0 and short < 0. Increasing same-direction inventory uses weighted-average cost; reducing inventory realizes P&L at the old average; reversal opens the excess at the new execution price. Flat positions clear average.
-
-Marks are explicit symbol-to-price values; absent marks yield null unrealized value for nonzero inventory, never a guessed price. All fees are debited immediately and shown separately from gross realized P&L; `realized_after_all_fees` includes incurred opening fees as well. Account currency/contract multiplier assumed consistent per symbol; no FX, lot tax accounting, margin, funding, dividends, or broker-specific accounting. No live data or order execution.
-
-## Example output highlights
-
-Average price 106, realized gross 18, remaining quantity 3, marked unrealized 18, fees 0.75.
-
-All data is synthetic. This is an engineering/diagnostic utility rather than
-a trading recommendation, execution system, or a promise of results. Check
-your source data, timestamps, units, and fee assumptions before relying on it.
-
-## License
-
-MIT.
+[MIT license](LICENSE).
